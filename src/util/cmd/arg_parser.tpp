@@ -14,6 +14,12 @@ inline Result<T> arg_parser<T>::parse(const std::string&) {
                            std::meta::display_string_of(^^T)));
 }
 
+template <typename T>
+inline Result<std::optional<T>>
+arg_parser<std::optional<T>>::parse(const std::string& value) {
+    return std::make_optional(HUH(arg_parser<T>::parse(value)));
+}
+
 inline Result<std::string>
 arg_parser<std::string>::parse(const std::string& value) {
     return value;

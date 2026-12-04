@@ -1,53 +1,34 @@
 #pragma once
 
-#include "detail/combiner.h"
-#include "detail/in_type.h"
-#include "detail/schema_error.h"
-#include "detail/validator.h"
+#include "error.h"
+#include "type.h"
 
 #include <meta>
 
-namespace schema::detail {
+namespace schema {
 
-template <typename T> struct generic_type_validator {
-    using type = T;
+namespace detail {
 
-    // clang-format off
-    template <
-        std::meta::info Member,
-        typename... Context
-    >
-    // clang-format on
-    static auto validate(const std::tuple<Context...>& context,
-                         const type& data) -> SchemaResult<>;
-};
-
-// default combiner simply overwrites
-template <typename T> struct generic_type_combiner {
-    static void combine(T& base, const T& in) { base = in; }
-};
-
-template <typename T> struct generic_type_in_type {
+template <typename T> struct GenericType {
   public:
-    using data_type = T;
+    using in_type = std::optional<T>;
+    using out_type = T;
 
-    static auto to_out(data_type in) -> SchemaResult<T>;
+    static constexpr bool is_object_v = false;
+
+    void consume(GenericType&& type);
+
+    template <std::meta::info R, typename... Ctx>
+    auto to_out() -> SchemaResult<out_type>;
+
+    in_type m_data;
 };
 
-// base case
-template <typename T> struct validator : generic_type_validator<T> {};
-template <typename T> struct combiner : generic_type_combiner<T> {};
-template <typename T> struct in_type : generic_type_in_type<T> {};
+} // namespace detail
 
-// std::string
-template <>
-struct validator<std::string> : generic_type_validator<std::string> {};
+template <typename T> struct Type : detail::GenericType<T> {};
+template <> struct Type<std::string> : detail::GenericType<std::string> {};
 
-template <>
-struct combiner<std::string> : generic_type_combiner<std::string> {};
-
-template <> struct in_type<std::string> : generic_type_in_type<std::string> {};
-
-} // namespace schema::detail
+} // namespace schema
 
 #include "generic_type.tpp"

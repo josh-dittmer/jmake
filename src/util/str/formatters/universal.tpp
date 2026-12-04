@@ -144,7 +144,7 @@ std::formatter<universal_format_wrapper<T>>::format(const type& in,
 
     auto out = ctx.out();
 
-    auto delim = [&, first = true]() mutable {
+    [[maybe_unused]] auto delim = [&, first = true]() mutable {
         if (!first) {
             *out++ = ',';
             *out++ = ' ';
@@ -156,7 +156,7 @@ std::formatter<universal_format_wrapper<T>>::format(const type& in,
         first = false;
     };
 
-    out = std::format_to(out, "{}{{", uf_detail::get_identifier<^^T>());
+    out = std::format_to(out, "{}{{", std::meta::display_string_of(^^T));
 
     if (indent) {
         uf_detail::newline(out, in.m_ctx.m_num_tabs + 1);
@@ -165,7 +165,7 @@ std::formatter<universal_format_wrapper<T>>::format(const type& in,
     auto mem_ctx = in.m_ctx;
     mem_ctx.m_num_tabs++;
 
-    template for (constexpr auto mem : util::meta::nsdm_arr(^^T)) {
+    template for (constexpr auto mem : util::meta::all_nsdm_arr(^^T)) {
         delim();
 
         constexpr auto mem_id = uf_detail::get_identifier<mem>();

@@ -1,141 +1,109 @@
-#include "schema/loaders/cmd/cmd_loader.h"
-#include "schema/loaders/glaze/glaze_loader.h"
+#include "schema/builtin_loaders/cmd_args.h"
+#include "schema/builtin_loaders/glaze.h"
+#include "schema/generic_type.h"
 #include "schema/object.h"
-#include "util/cmd/cmd_args.h"
-#include "util/file/io.h"
+
 #include "util/str/formatters/optional.h" // IWYU pragma: keep
 #include "util/str/formatters/universal.h"
 
-#include <glaze/glaze.hpp>
-
 #include <meta>
 #include <print>
-#include <type_traits>
 
-using namespace std::string_view_literals;
+namespace {
 
-struct help_str : schema::string_tag {
-    using string_tag::string_tag;
-};
-
-struct ExampleContext {
-    enum class Language : uint8_t { ENGLISH, SPANISH } m_lang;
-};
-
-enum class Key : uint8_t { OPT1 };
-
-struct ExampleRegistry {
-    static consteval auto get_help_str(Key key) {
-        switch (key) {
-        case Key::OPT1:
-            return [](ExampleContext context) -> help_str {
-                switch (context.m_lang) {
-                case ExampleContext::Language::ENGLISH:
-                    return "Runtime-dependent"sv;
-                case ExampleContext::Language::SPANISH:
-                    return "Dependiente del tiempo de ejecución"sv;
-                }
-            };
-        };
-    }
-};
-
-struct Parent {
-    std::string m_test;
-};
-
-// clang-format off
-struct Test2 {
-    [[= schema::glz::rename("test_rename") ]]
-    [[= schema::range(1, 5)                ]]
-    int m_field;
-
-    std::optional<std::vector<int>> m_field2;
-};
-// clang-format on
-
-// clang-format off
 struct Test {
-    [[= schema::glz::rename("123")   ]]
-    [[= schema::cmd::rename("--opt1")]]
-    std::string m_opt1;
-
-    [[= schema::range(1, 10)   ]]
-    [[= schema::cmd::disable{} ]]
-    int m_opt2;
-
-    [[= schema::range(1, 5) ]]
-    std::vector<int> m_opt3;
-
-    std::optional<Test2> m_opt4;
+    int m_field1;
+    std::string m_field2;
 
     struct Nested {
-        [[= schema::glz::rename("test_rename") ]]
-        std::string m_nested_1 = "none";
-
-        [[= schema::cmd::rename("--nested2") ]]
-        [[= schema::range(1, 10) ]]
-        int m_nested_2 = 5;
-
-        [[= schema::range(1, 20)]]
-        std::optional<std::vector<int>> m_nested_3;
-
-        struct DoubleNest {
-            [[= schema::cmd::rename("--nested3")]]
-            std::string m_dn_1;
-        } m_nest2;
+        int m_field3;
+        std::string m_field4;
     } m_nested;
-
-    std::vector<Test2> m_obj_array;
-
-    int m_visible = 69;
 };
-// clang-format on
+
+/*Result<int> test1() { return err("Failed!"); }
+
+schema::SchemaResult<Test> test2() {
+    auto trc = schema::ArrayTrace{2};
+    auto test = HUH(with_trace(test1(), trc));
+
+    return Test{.m_field1 = test, .m_field2 = "1234"};
+}
+
+schema::SchemaResult<Test> test3() {
+    auto trc = schema::ObjectTrace{.m_name = "obj", .m_key = "key"};
+    auto test = HUH(with_trace(test2(), trc));
+
+    return test;
+}
+
+schema::SchemaResult<Test> test4() {
+    auto trc = schema::ArrayTrace{2};
+    return schema::err("failed 123", trc);
+}*/
+
+} // namespace
 
 template <typename T>
     requires std::is_aggregate_v<T>
 struct std::formatter<T> : universal_formatter<T> {};
 
-using in_t = schema::detail::in_type<Test>;
-using in_object_t = schema::detail::in_object<Test>;
-
-namespace {
-
-Result<in_object_t> read_test(std::string_view path) {
-    const auto& file = HUH(util::file::read<std::string>(path));
-
-    auto json_res = glz::read_json<in_object_t>(file);
-    if (!json_res) {
-        return err(glz::format_error(json_res.error()));
+int main(int argc, char* argv[]) {
+    /*auto res = test3();
+    if (!res) {
+        std::println("Error: {:t}", res.error());
+    } else {
+        std::println("Test: {}", res.value().m_field1);
     }
 
-    return *json_res;
-}
+    auto res2 = test4();
+    if (!res2) {
+        std::println("Error: {:t}", res2.error());
+    } else {
+        std::println("Test: {}", res.value().m_field1);
+    }*/
 
-void print_test(const Test& test) { std::println("{:n}", test); }
+    // auto test_obj = schema::Type<Test>{};
+    // test_obj.m_data.m_field1.m_data = {123};
+    // test_obj.m_data.m_field2.m_data = {"456"};
+    // test_obj.m_data.m_nested.m_data = schema::Type<Test::Nested>{};
+    // test_obj.m_data.m_nested.m_data->m_data.m_field3.m_data = {789};
+    // test_obj.m_data.m_nested.m_data->m_data.m_field4.m_data = {"6969"};
 
-schema::detail::SchemaResult<> load_tests(util::cmd::Args& args) {
-    auto test1 = HUH(read_test("./resources/test1.json"));
-    auto test2 = HUH(read_test("./resources/test2.json"));
-    auto test3 = HUH(schema::cmd::cmd_loader<Test>::from(args));
+    // schema::Type<Test>::for_each_leaf([&]<auto... Path>() {
+    //     auto& mem_opt = test_obj.walk<Path...>();
+    //     using mem_data_t =
+    //         std::remove_cvref_t<decltype(mem_opt)>::value_type::in_type;
 
-    auto test_loaded = HUH(schema::load(test1, test2, test3));
+    //     constexpr std::string_view fk = get_full_key<Path...>();
 
-    print_test(test_loaded);
+    //     if constexpr (std::formattable<mem_data_t, char>) {
+    //         if (mem_opt) {
+    //             std::println("{}: {}", fk, (*mem_opt).m_data);
+    //         } else {
+    //             std::println("{}: ()", fk);
+    //         }
+    //     } else {
+    //         std::println("{}: ?", fk);
+    //     }
+    // });
 
-    return ok();
-}
-
-} // namespace
-
-int main(int argc, char* argv[]) {
-    auto args = util::cmd::Args::from_space_delimited(argc, argv);
-
-    auto test_res = load_tests(args);
-    if (!test_res) {
-        std::println("Error: {:t}", test_res.error());
+    auto test1 =
+        schema::Type<Test>::from(schema::glz::File{"./resources/test1.json"});
+    if (!test1) {
+        std::println("1 failed: {}", test1.error());
         return -1;
     }
+
+    auto test2 = schema::Type<Test>::from(
+        util::cmd::Args::from_space_delimited(argc, argv));
+    if (!test2) {
+        std::println("2 failed: {}", test2.error());
+        return -1;
+    }
+
+    std::println("{:n}", *test1);
+    std::println("{:n}", *test2);
 
     return 0;
 }

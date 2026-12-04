@@ -1,22 +1,8 @@
 {
-    "m_opt3": [1, 2, 2, 2, 1],
-    "m_obj_array": [
-        {
-            "test_rename": 1
-        },
-        {
-            "test_rename": 2
-        },
-        {
-            "test_rename": 3,
-            "m_field2": [4, 5, 6]
-        }
-    ],
-    "m_opt4": {
-        "test_rename": 2,
-        "m_field2": [4, 5, 6]
+    "m_field1": 123,
+    "m_nested": {
+        "m_field3": 456,
+        "m_field4": "1234"
     },
-    "m_nested.test_rename": "test renamed123",
-    "m_nested.m_nest2.m_dn_1": "test2",
-    "m_nested.m_nested_3": [4, 5, 6]
+    "m_nested.m_field4": "6969697"
 }

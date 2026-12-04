@@ -14,6 +14,10 @@ struct arg_parser {
 
 // some basic parsers
 
+template <typename T> struct arg_parser<std::optional<T>> {
+    static Result<std::optional<T>> parse(const std::string& value);
+};
+
 template <> struct arg_parser<std::string> {
     static Result<std::string> parse(const std::string& value);
 };

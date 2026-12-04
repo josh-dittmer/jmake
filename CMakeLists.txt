@@ -5,7 +5,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Add sources
 file(GLOB_RECURSE sources   src/*.cpp src/*.tpp src/*.h)
-file(GLOB_RECURSE data      resources/*)
 
 # Set target definitions
 add_executable(jmake ${sources})
@@ -16,8 +15,15 @@ target_compile_options(jmake PUBLIC -g -std=c++26 -Wall -Werror -freflection -ft
 # Allow include files relative to root to be targeted with <>
 target_include_directories(jmake PUBLIC src)
 
-# Copy resources to build directory
-file(COPY ${data} DESTINATION resources)
+# Copy resources to the build directory. `make resources` refreshes them
+# without reconfiguring.
+add_custom_target(resources
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${CMAKE_SOURCE_DIR}/resources
+            ${CMAKE_BINARY_DIR}/resources
+    COMMENT "Copy resources"
+)
+add_dependencies(jmake resources)
 
 # Add dependencies
 include(FetchContent)

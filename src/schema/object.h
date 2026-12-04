@@ -1,97 +1,53 @@
 #pragma once
 
-#include "detail/combiner.h"
-#include "detail/in_type.h"
-#include "detail/schema_error.h"
-#include "detail/validator.h"
+#include "error.h"
+#include "type.h"
 
-#include "util/meta/nsdm.h" // IWYU pragma: keep
-
-#include <concepts>
 #include <meta>
+#include <optional>
 #include <type_traits>
 
 namespace schema {
 
 namespace detail {
 
-// clang-format off
-template <
-    std::meta::info ClassType, 
-    std::meta::info Object
->
-// clang-format on
-extern consteval auto create_object_in_type();
+template <std::meta::info R, typename T>
+extern consteval auto define_in_object_data();
 
-// clang-format off
-template <typename T>
-// clang-format on
-struct in_object {
-    struct data;
-    consteval { create_object_in_type<^^data, ^^T>(); }
+template <std::meta::info R> struct Property {
+    static constexpr auto member = R;
+    using type = Type<typename[:std::meta::type_of(R):]>;
 
-    using data_type = data;
-
-    // pair: {constant array, member}
-    using flat_pair = std::pair<std::meta::info, std::meta::info>;
-
-    static consteval auto flatten();
-
-    template <std::meta::info... Path> //
-    static consteval auto flatten_impl();
-
-    data_type m_data;
-};
-
-template <typename T> struct validator<in_object<T>> {
-    using type = in_object<T>;
-
-    // clang-format off
-    template <
-        std::meta::info,
-        typename... Context
-    >
-    // clang-format on
-    static auto validate(const std::tuple<Context...>& context,
-                         const type& data) -> SchemaResult<>;
-};
-
-template <typename T> struct combiner<in_object<T>> {
-    using type = in_object<T>;
-
-    static void combine(type& base, const type& in);
-};
-
-template <typename T>
-    requires std::is_class_v<T>
-struct in_type<T> {
-  public:
-    using data_type = in_object<T>;
-
-    static auto to_out(data_type in) -> SchemaResult<T>;
+    type m_data;
 };
 
 } // namespace detail
 
-// clang-format off
-template <
-    typename... Context,
-    typename T,
-    typename... Ts
->
-// clang-format on
-extern detail::SchemaResult<T> load(const std::tuple<Context...>& context,
-                                    detail::in_object<T> in1, Ts&&... rest)
-    requires(std::convertible_to<Ts, detail::in_object<T>> && ...);
+template <typename T>
+    requires std::is_class_v<T>
+struct Type<T> {
+    struct Data;
+    consteval { detail::define_in_object_data<^^Data, T>(); }
 
-// clang-format off
-template <
-    typename T,
-    typename... Ts
->
-// clang-format on
-extern detail::SchemaResult<T> load(detail::in_object<T> in1, Ts&&... rest)
-    requires(std::convertible_to<Ts, detail::in_object<T>> && ...);
+    static constexpr bool is_object_v = true;
+
+    using in_type = Data;
+    using out_type = T;
+
+    template <typename U> static auto from(const U& source) -> Result<Type>;
+
+    void consume(Type&& type);
+
+    template <std::meta::info R, typename... Ctx>
+    auto to_out() -> SchemaResult<out_type>;
+
+    template <std::meta::info... Path, typename F>
+    static constexpr void for_each_leaf(F&& visitor);
+
+    template <std::meta::info First, std::meta::info... Rest> auto& walk();
+
+    in_type m_data;
+};
 
 } // namespace schema
 

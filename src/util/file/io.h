@@ -30,7 +30,7 @@ template <typename T> inline Result<T> read(std::string_view path) {
 
     auto open_res = open(path, std::ios::in | std::ios::binary);
     if (!open_res) {
-        return err(open_res);
+        return err(std::move(open_res));
     }
 
     auto& file = *open_res;

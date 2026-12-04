@@ -22,7 +22,7 @@ template <typename T> struct Parser<std::optional<T>> {
     static Result<std::optional<T>> parse(std::string str) {
         auto p_res = Parser<T>::parse(std::move(str));
         if (!p_res.ok()) {
-            return err(p_res);
+            return err(std::move(p_res));
         }
 
         return ok(opt(p_res.unwrap()));

@@ -1,0 +1,34 @@
+#pragma once
+
+#include "schema/object.h"
+
+#include "util/cmd/arg_parser.h"
+#include "util/cmd/cmd_args.h"
+
+namespace schema {
+
+template <> struct Loader<util::cmd::Args> {
+    template <typename T>
+    static auto load(const util::cmd::Args& args) -> Result<Type<T>>;
+
+  private:
+    template <typename T> struct Helper {
+        using setter_fn = Result<> (*)(Type<T>&, std::string_view);
+
+        static auto create_flag_map();
+        static consteval auto create_flag_array();
+
+        template <std::meta::info... Path>
+        static Result<> field_setter(Type<T>& type, std::string_view value);
+    };
+};
+
+} // namespace schema
+
+template <typename T>
+    requires(!schema::Type<T>::is_object_v)
+struct util::cmd::arg_parser<schema::Type<T>> {
+    static Result<schema::Type<T>> parse(const std::string& value);
+};
+
+#include "cmd_args.tpp"
