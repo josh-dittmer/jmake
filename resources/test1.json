@@ -1,8 +1,5 @@
 {
     "m_field1": 123,
-    "m_nested": {
-        "m_field3": 456,
-        "m_field4": "1234"
-    },
-    "m_nested.m_field4": "6969697"
+    "m_nested.m_field3": 6969,
+    "m_nested.m_field4": "testing 123"
 }

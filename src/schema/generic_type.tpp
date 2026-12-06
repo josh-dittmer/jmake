@@ -5,7 +5,10 @@
 namespace schema::detail {
 
 template <typename T> void GenericType<T>::consume(GenericType&& type) {
-    *this = std::move(type);
+    // data available? steal if yes
+    if (type.m_data.has_value()) {
+        m_data = std::move(type.m_data);
+    }
 }
 
 template <typename T>

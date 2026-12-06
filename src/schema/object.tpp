@@ -43,6 +43,34 @@ auto Type<T>::from(const U& source) -> Result<Type> {
 
 template <typename T>
     requires std::is_class_v<T>
+void Type<T>::consume(Type&& type) {
+    constexpr auto data_info = std::meta::dealias(^^in_type);
+
+    template for (constexpr auto mem : util::meta::nsdm_arr(data_info)) {
+        auto& self_ref = m_data.[:mem:].m_data;
+        auto& take_ref = type.m_data.[:mem:].m_data;
+
+        self_ref.consume(std::move(take_ref));
+    }
+}
+
+template <typename T>
+    requires std::is_class_v<T>
+template <std::meta::info R, typename... Ctx>
+auto Type<T>::to_out() -> SchemaResult<out_type> {
+    constexpr auto data_info = std::meta::dealias(^^in_type);
+
+    T output{};
+
+    template for (constexpr auto mem : util::meta::nsdm_arr(data_info)) {
+        constexpr auto out_member = m_data.[:mem:].member;
+
+        // recursively convert to output type
+    }
+}
+
+template <typename T>
+    requires std::is_class_v<T>
 template <std::meta::info... Path, typename F>
 constexpr void Type<T>::for_each_leaf(F&& visit) {
     constexpr auto data_info = std::meta::dealias(^^in_type);

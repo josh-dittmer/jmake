@@ -102,8 +102,10 @@ int main(int argc, char* argv[]) {
         return -1;
     }
 
+    // combine
+    test1->consume(std::move(*test2));
+
     std::println("{:n}", *test1);
-    std::println("{:n}", *test2);
 
     return 0;
 }
