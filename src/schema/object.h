@@ -36,7 +36,7 @@ struct Type<T> {
 
     template <typename U> static auto from(const U& source) -> Result<Type>;
 
-    void consume(Type&& type);
+    void consume(Type type);
 
     template <std::meta::info R, typename... Ctx>
     auto to_out() -> SchemaResult<out_type>;

@@ -43,7 +43,7 @@ auto Type<T>::from(const U& source) -> Result<Type> {
 
 template <typename T>
     requires std::is_class_v<T>
-void Type<T>::consume(Type&& type) {
+void Type<T>::consume(Type type) {
     constexpr auto data_info = std::meta::dealias(^^in_type);
 
     template for (constexpr auto mem : util::meta::nsdm_arr(data_info)) {

@@ -16,7 +16,7 @@ template <typename T> struct GenericType {
 
     static constexpr bool is_object_v = false;
 
-    void consume(GenericType&& type);
+    void consume(GenericType type);
 
     template <std::meta::info R, typename... Ctx>
     auto to_out() -> SchemaResult<out_type>;
