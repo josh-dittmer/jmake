@@ -105,7 +105,14 @@ int main(int argc, char* argv[]) {
     // combine
     test1->consume(std::move(*test2));
 
-    std::println("{:n}", *test1);
+    // convert to out
+    auto out = test1->to_out<std::meta::info{}>({});
+    if (!out) {
+        std::println("out failed: {}", out.error());
+        return -1;
+    }
+
+    std::println("{:n}", *out);
 
     return 0;
 }

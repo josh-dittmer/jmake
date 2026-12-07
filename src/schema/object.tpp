@@ -1,5 +1,6 @@
 #pragma once
 
+#include <meta>
 #include <print>
 
 #include "object.h"
@@ -57,16 +58,27 @@ void Type<T>::consume(Type type) {
 template <typename T>
     requires std::is_class_v<T>
 template <std::meta::info R, typename... Ctx>
-auto Type<T>::to_out() -> SchemaResult<out_type> {
+auto Type<T>::to_out(const std::tuple<Ctx...>& ctx) -> SchemaResult<out_type> {
     constexpr auto data_info = std::meta::dealias(^^in_type);
 
     T output{};
 
     template for (constexpr auto mem : util::meta::nsdm_arr(data_info)) {
-        constexpr auto out_member = m_data.[:mem:].member;
+        constexpr auto out_mem = m_data.[:mem:].member;
+
+        // prepare trace in case of error
+        auto trc = schema::ObjectTrace{
+            .m_name = std::string{std::meta::identifier_of(^^T)},
+            .m_key = std::string{std::meta::identifier_of(mem)}};
+
+        auto& prop_ref = m_data.[:mem:].m_data;
 
         // recursively convert to output type
+        output.[:out_mem:] = std::move(HUH(with_trace(
+                               prop_ref.template to_out<R>(ctx), trc)));
     }
+
+    return output;
 }
 
 template <typename T>
