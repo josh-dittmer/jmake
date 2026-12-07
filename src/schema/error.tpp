@@ -58,6 +58,7 @@ std::formatter<schema::ErrorInfo>::format(const schema::ErrorInfo& error_info,
         std::visit(overloads{
             [](const auto&) {},
             [&](const GenericTypeTrace&) {},
+            [&](const OptionalTrace&) {},
             [&](const ArrayTrace& t)     { out = std::format_to(out, "[{}]", t.m_index); },
             [&](const DictTrace& t)      { out = std::format_to(out, ".{}", t.m_key);},
             [&](const ObjectTrace& t)    { out = std::format_to(out, ".{}", t.m_key);},

@@ -1,5 +1,14 @@
 {
     "m_field1": 123,
     "m_nested.m_field3": 6969,
-    "m_nested.m_field4": "testing 123"
+    "m_nested": {
+        "m_field7": "testy testy"
+    },
+    "m_nested_opt": {
+        "m_field3": 123,
+        "m_field4": "t1",
+        "m_field5": "t2",
+        "m_field6": "t3",
+        "m_field7": "t4"
+    }
 }

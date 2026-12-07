@@ -1,6 +1,7 @@
 #pragma once
 
 #include "schema/object.h"
+#include "schema/optional.h"
 
 #include "util/cmd/arg_parser.h"
 #include "util/cmd/cmd_args.h"
@@ -29,6 +30,11 @@ template <typename T>
     requires(!schema::Type<T>::is_object_v)
 struct util::cmd::arg_parser<schema::Type<T>> {
     static Result<schema::Type<T>> parse(const std::string& value);
+};
+
+template <typename T>
+struct util::cmd::arg_parser<schema::Type<std::optional<T>>> {
+    static Result<schema::Type<std::optional<T>>> parse(const std::string& value);
 };
 
 #include "cmd_args.tpp"

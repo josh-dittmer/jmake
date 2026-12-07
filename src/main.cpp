@@ -2,6 +2,7 @@
 #include "schema/builtin_loaders/glaze.h"
 #include "schema/generic_type.h"
 #include "schema/object.h"
+#include "schema/optional.h"
 
 #include "util/str/formatters/optional.h" // IWYU pragma: keep
 #include "util/str/formatters/universal.h"
@@ -13,12 +14,19 @@ namespace {
 
 struct Test {
     int m_field1;
-    std::string m_field2;
+    std::string m_field2 = "test";
 
     struct Nested {
         int m_field3;
-        std::string m_field4;
+        std::optional<std::string> m_field4;
+        std::string m_field5 = "init";
+        std::string m_field6;
+        std::string m_field7;
     } m_nested;
+
+    std::optional<Nested> m_nested_opt;
+
+    std::optional<std::string> m_field8;
 };
 
 /*Result<int> test1() { return err("Failed!"); }
@@ -105,14 +113,16 @@ int main(int argc, char* argv[]) {
     // combine
     test1->consume(std::move(*test2));
 
+    Test out{};
+
     // convert to out
-    auto out = test1->to_out<std::meta::info{}>({});
-    if (!out) {
-        std::println("out failed: {}", out.error());
+    auto out_res = test1->to_out<std::meta::info{}>(out, {});
+    if (!out_res) {
+        std::println("out failed: {}", out_res.error());
         return -1;
     }
 
-    std::println("{:n}", *out);
+    std::println("{:n}", out);
 
     return 0;
 }

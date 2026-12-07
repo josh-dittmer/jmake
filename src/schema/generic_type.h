@@ -19,7 +19,7 @@ template <typename T> struct GenericType {
     void consume(GenericType type);
 
     template <std::meta::info R, typename... Ctx>
-    auto to_out(const std::tuple<Ctx...>& ctx) -> SchemaResult<out_type>;
+    auto to_out(out_type& ref, const std::tuple<Ctx...>& ctx) -> SchemaResult<>;
 
     in_type m_data;
 };

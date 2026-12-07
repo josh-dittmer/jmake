@@ -10,6 +10,8 @@ namespace schema {
 
 struct GenericTypeTrace {};
 
+struct OptionalTrace {};
+
 struct ArrayTrace {
     std::size_t m_index;
 };
@@ -26,6 +28,7 @@ struct ObjectTrace {
 // clang-format off
 using Trace = std::variant<
     GenericTypeTrace,
+    OptionalTrace,
     ArrayTrace,
     DictTrace,
     ObjectTrace

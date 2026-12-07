@@ -84,3 +84,12 @@ inline Result<schema::Type<T>>
 util::cmd::arg_parser<schema::Type<T>>::parse(const std::string& value) {
     return schema::Type<T>{HUH(arg_parser<T>::parse(value))};
 }
+
+template <typename T>
+inline Result<schema::Type<std::optional<T>>>
+util::cmd::arg_parser<schema::Type<std::optional<T>>>::parse(
+    const std::string& value) {
+    schema::Type<std::optional<T>> parsed;
+    parsed.m_data = HUH(arg_parser<schema::Type<T>>::parse(value));
+    return parsed;
+}

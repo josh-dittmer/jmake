@@ -38,8 +38,8 @@ struct Type<T> {
 
     void consume(Type type);
 
-    template <std::meta::info R, typename... Ctx>
-    auto to_out(const std::tuple<Ctx...>& ctx) -> SchemaResult<out_type>;
+    template <std::meta::info, typename... Ctx>
+    auto to_out(out_type& ref, const std::tuple<Ctx...>& ctx) -> SchemaResult<>;
 
     template <std::meta::info... Path, typename F>
     static constexpr void for_each_leaf(F&& visitor);

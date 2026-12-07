@@ -57,28 +57,26 @@ void Type<T>::consume(Type type) {
 
 template <typename T>
     requires std::is_class_v<T>
-template <std::meta::info R, typename... Ctx>
-auto Type<T>::to_out(const std::tuple<Ctx...>& ctx) -> SchemaResult<out_type> {
+template <std::meta::info, typename... Ctx>
+auto Type<T>::to_out(out_type& ref, const std::tuple<Ctx...>& ctx)
+    -> SchemaResult<> {
     constexpr auto data_info = std::meta::dealias(^^in_type);
-
-    T output{};
 
     template for (constexpr auto mem : util::meta::nsdm_arr(data_info)) {
         constexpr auto out_mem = m_data.[:mem:].member;
+
+        auto& tr = m_data.[:mem:].m_data;
 
         // prepare trace in case of error
         auto trc = schema::ObjectTrace{
             .m_name = std::string{std::meta::identifier_of(^^T)},
             .m_key = std::string{std::meta::identifier_of(mem)}};
 
-        auto& prop_ref = m_data.[:mem:].m_data;
-
         // recursively convert to output type
-        output.[:out_mem:] = std::move(HUH(with_trace(
-                               prop_ref.template to_out<R>(ctx), trc)));
+        HUH(with_trace(tr.template to_out<out_mem>(ref.[:out_mem:], ctx), trc));
     }
 
-    return output;
+    return ok();
 }
 
 template <typename T>
