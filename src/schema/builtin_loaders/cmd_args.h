@@ -1,5 +1,7 @@
 #pragma once
 
+#include "schema/array.h"
+#include "schema/dict.h"
 #include "schema/object.h"
 #include "schema/optional.h"
 
@@ -35,6 +37,17 @@ struct util::cmd::arg_parser<schema::Type<T>> {
 template <typename T>
 struct util::cmd::arg_parser<schema::Type<std::optional<T>>> {
     static Result<schema::Type<std::optional<T>>> parse(const std::string& value);
+};
+
+template <typename T>
+struct util::cmd::arg_parser<schema::Type<std::vector<T>>> {
+    static Result<schema::Type<std::vector<T>>> parse(const std::string& value);
+};
+
+template <typename T>
+struct util::cmd::arg_parser<schema::Type<std::map<std::string, T>>> {
+    static Result<schema::Type<std::map<std::string, T>>>
+    parse(const std::string& value);
 };
 
 #include "cmd_args.tpp"

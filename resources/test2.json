@@ -1,0 +1,26 @@
+{
+    "m_nested_arr": [
+        {
+            "m_field3": 789,
+            "m_field4": "t1",
+            "m_field5": "t2",
+            "m_field6": "t3",
+            "m_field7": "t4"
+        }
+    ],
+    "m_nested_dict": {
+        "1": {
+            "m_field3": 111,
+            "m_field4": "t1",
+            "m_field5": "t2",
+            "m_field6": "t3",
+            "m_field7": "t4"
+        },
+        "two": {
+            "m_field3": 222,
+            "m_field4": "t1",
+            "m_field5": "t2",
+            "m_field7": "t4"
+        }
+    }
+}

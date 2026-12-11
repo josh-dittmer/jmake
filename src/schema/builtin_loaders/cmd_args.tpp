@@ -93,3 +93,17 @@ util::cmd::arg_parser<schema::Type<std::optional<T>>>::parse(
     parsed.m_data = HUH(arg_parser<schema::Type<T>>::parse(value));
     return parsed;
 }
+
+template <typename T>
+inline Result<schema::Type<std::vector<T>>>
+util::cmd::arg_parser<schema::Type<std::vector<T>>>::parse(
+    const std::string& value) {
+    return err("cannot specify array via command line argument");
+}
+
+template <typename T>
+inline Result<schema::Type<std::map<std::string, T>>>
+util::cmd::arg_parser<schema::Type<std::map<std::string, T>>>::parse(
+    const std::string& value) {
+    return err("cannot specify dict via command line argument");
+}
