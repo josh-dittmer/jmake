@@ -2,6 +2,8 @@
 
 #include "array.h"
 
+#include "rule.h"
+
 #include <ranges>
 
 namespace schema {

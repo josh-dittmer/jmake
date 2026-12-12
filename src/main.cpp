@@ -5,6 +5,7 @@
 #include "schema/generic_type.h"
 #include "schema/object.h"
 #include "schema/optional.h"
+#include "schema/tag.h"
 
 #include "util/str/formatters/optional.h" // IWYU pragma: keep
 #include "util/str/formatters/universal.h"
@@ -14,8 +15,15 @@
 
 namespace {
 
+struct Tag1 {};
+struct Tag2 {
+    int m_data;
+};
+
 struct Test {
-    int m_field1;
+    [[= Tag1{}]][[= schema::Rt([](int i) { //
+        return Tag2{i};
+    })]] int m_field1;
     std::string m_field2 = "test";
 
     struct Nested {
@@ -76,6 +84,13 @@ int main(int argc, char* argv[]) {
     }
 
     std::println("{:n}", out);
+
+    constexpr auto test_tag1 = schema::get_tag<^^Test::m_field1, Tag1>({});
+    auto test_tag2 =
+        schema::get_tag<^^Test::m_field1, Tag2>(std::make_tuple(1234));
+
+    std::println("{}", test_tag1);
+    std::println("{}", test_tag2);
 
     return 0;
 }
