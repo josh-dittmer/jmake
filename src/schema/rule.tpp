@@ -2,6 +2,8 @@
 
 #include "rule.h"
 
+#include "util/meta/annotation.h"
+
 namespace schema {
 
 template <std::meta::info R, typename T, typename... Context>

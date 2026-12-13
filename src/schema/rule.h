@@ -2,6 +2,8 @@
 
 #include "util/common_types/result/result.h"
 
+#include <meta>
+
 namespace schema {
 
 template <std::meta::info R, typename T, typename... Context>
