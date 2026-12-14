@@ -3,7 +3,7 @@
 #include "generic_type.h"
 #include "schema/error.h"
 
-namespace schema::detail {
+namespace schema {
 
 template <typename T> void GenericType<T>::consume(GenericType type) {
     // data available?
@@ -33,4 +33,6 @@ auto GenericType<T>::to_out(out_type& ref, const std::tuple<Ctx...>& ctx)
     return ok();
 }
 
-} // namespace schema::detail
+template <typename T> auto GenericType<T>::rule() -> Result<> { return ok(); }
+
+} // namespace schema

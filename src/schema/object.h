@@ -23,6 +23,8 @@ template <std::meta::info R> struct Property {
 
 } // namespace detail
 
+template <std::meta::info R> extern constexpr auto to_out_member();
+
 template <typename T>
     requires std::is_class_v<T>
 struct Type<T> {

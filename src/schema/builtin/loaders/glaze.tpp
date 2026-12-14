@@ -13,12 +13,29 @@ consteval decltype(::glz::object(Args...)) object_pack() {
     return ::glz::object(Args...);
 }
 
+template <std::meta::info R> consteval std::string key_from_member() {
+    auto anns = std::meta::annotations_of_with_type(R, ^^Rename);
+    if (anns.empty()) {
+        return std::string{std::meta::identifier_of(R)};
+    }
+
+    auto ann = std::meta::extract<Rename>(anns[0]);
+    return ann.m_str;
+}
+
+template <std::meta::info First, std::meta::info... Rest>
+consteval std::string get_full_key() {
+    std::string fk{key_from_member<to_out_member<First>()>()};
+    ((fk += "." + key_from_member<to_out_member<Rest>()>()), ...);
+
+    return fk;
+}
+
 } // namespace glz::detail
 
 template <typename T>
 auto Loader<glz::File>::load(const glz::File& file) -> Result<Type<T>> {
-    const auto& data =
-        HUH(util::file::read<std::string>(file.m_path.string()));
+    const auto& data = HUH(util::file::read<std::string>(file.m_path.string()));
 
     auto json_res = ::glz::read_json<schema::Type<T>>(data);
     if (!json_res) {
@@ -44,8 +61,7 @@ consteval auto glz::meta<::schema::Type<T>>::create_args() {
 
     ::schema::Type<T>::for_each_leaf([&]<auto First, auto... Rest>() {
         // pair arg 1: dot-separated key
-        std::string fk{std::meta::identifier_of(First)};
-        ((fk += "." + std::string{std::meta::identifier_of(Rest)}), ...);
+        std::string fk = ::schema::glz::detail::get_full_key<First, Rest...>();
 
         // pair arg 2: getter function pointer
         constexpr auto g_fn = &field_getter<First, Rest...>;

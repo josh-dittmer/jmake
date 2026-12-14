@@ -1,6 +1,7 @@
 #include "schema/array.h"
-#include "schema/builtin_loaders/cmd_args.h"
-#include "schema/builtin_loaders/glaze.h"
+#include "schema/builtin/constrained_types/ranged.h"
+#include "schema/builtin/loaders/cmd_args.h"
+#include "schema/builtin/loaders/glaze.h"
 #include "schema/dict.h"
 #include "schema/generic_type.h"
 #include "schema/object.h"
@@ -31,7 +32,7 @@ struct Test {
         std::optional<std::string> m_field4;
         std::string m_field5 = "init";
         std::string m_field6;
-        std::string m_field7;
+        [[= schema::glz::Rename{"field777"}]] std::string m_field7;
     } m_nested;
 
     std::optional<Nested> m_nested_opt;
@@ -40,6 +41,11 @@ struct Test {
 
     std::vector<Nested> m_nested_arr;
     std::map<std::string, Nested> m_nested_dict;
+
+    [[= schema::glz::Rename{"range1"}]] schema::Ranged<int, 5, 10> m_range1 =
+        *schema::Ranged<int, 5, 10>::create(6);
+
+    [[= schema::glz::Rename{"range2"}]] schema::Ranged<int, 0, 100> m_range2;
 };
 
 } // namespace

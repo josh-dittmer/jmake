@@ -4,10 +4,10 @@
 #include "type.h"
 
 #include <meta>
+#include <optional>
+#include <tuple>
 
 namespace schema {
-
-namespace detail {
 
 template <typename T> struct GenericType {
   public:
@@ -21,13 +21,13 @@ template <typename T> struct GenericType {
     template <std::meta::info R, typename... Ctx>
     auto to_out(out_type& ref, const std::tuple<Ctx...>& ctx) -> SchemaResult<>;
 
+    auto rule() -> Result<>;
+
     in_type m_data;
 };
 
-} // namespace detail
-
-template <typename T> struct Type : detail::GenericType<T> {};
-template <> struct Type<std::string> : detail::GenericType<std::string> {};
+template <typename T> struct Type : GenericType<T> {};
+template <> struct Type<std::string> : GenericType<std::string> {};
 
 } // namespace schema
 

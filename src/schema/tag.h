@@ -1,8 +1,16 @@
 #pragma once
 
 #include <meta>
+#include <string_view>
 
 namespace schema {
+
+struct StringTag {
+    consteval StringTag(std::string_view str)
+        : m_str(std::define_static_string(str)) {}
+
+    const char* m_str;
+};
 
 template <typename F> struct Rt {
     explicit consteval Rt(F fn) : m_fn(fn) {}

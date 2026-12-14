@@ -4,11 +4,21 @@
 #include "schema/dict.h"
 #include "schema/object.h"
 #include "schema/optional.h"
+#include "schema/tag.h"
 
 #include "util/cmd/arg_parser.h"
 #include "util/cmd/cmd_args.h"
 
 namespace schema {
+
+namespace cmd {
+
+// renames a cmd argument from its default
+struct Rename : StringTag {
+    using StringTag::StringTag;
+}
+
+} // namespace cmd
 
 template <> struct Loader<util::cmd::Args> {
     template <typename T>
@@ -36,7 +46,8 @@ struct util::cmd::arg_parser<schema::Type<T>> {
 
 template <typename T>
 struct util::cmd::arg_parser<schema::Type<std::optional<T>>> {
-    static Result<schema::Type<std::optional<T>>> parse(const std::string& value);
+    static Result<schema::Type<std::optional<T>>>
+    parse(const std::string& value);
 };
 
 template <typename T>

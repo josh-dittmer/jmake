@@ -35,6 +35,11 @@ consteval auto define_in_object_data() {
 
 } // namespace detail
 
+template <std::meta::info R> constexpr auto to_out_member() {
+    using property_type = typename[:std::meta::type_of(R):];
+    return property_type::member;
+}
+
 template <typename T>
     requires std::is_class_v<T>
 template <typename U>
